@@ -1,0 +1,85 @@
+/* 调度按钮 - 后端 API 文档弹层 */
+.dispatch {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 120;
+}
+
+.dispatch--open {
+  display: flex;
+}
+
+.dispatch__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 10, 24, 0.72);
+}
+
+.dispatch__panel {
+  position: relative;
+  width: min(980px, calc(100vw - 48px));
+  max-height: calc(100vh - 72px);
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-glow);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 24px rgba(0, 200, 255, 0.18);
+  overflow: hidden;
+}
+
+.dispatch__header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(0, 20, 50, 0.8);
+}
+
+.dispatch__header h2 {
+  font-size: 1rem;
+  color: var(--color-text-bright);
+  letter-spacing: 0.5px;
+}
+
+.dispatch__close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-cyan);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.dispatch__close:hover {
+  border-color: var(--color-cyan);
+  background: rgba(0, 200, 255, 0.12);
+}
+
+.dispatch__body {
+  padding: 12px 14px 14px;
+}
+
+.dispatch__content {
+  max-height: calc(100vh - 150px);
+  margin: 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: rgba(6, 14, 36, 0.75);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-main);
+}
+
+.dispatch-open {
+  overflow: hidden;
+}

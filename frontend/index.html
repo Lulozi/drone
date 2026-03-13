@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>无人机空地交通一体化系统</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚁</text></svg>">
+
+  <!-- 外部CSS样式表 -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dispatch.css">
+
+  <!-- Font Awesome 图标库 - 用于按钮和状态图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts - 思源黑体，适合中文显示 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- MapLibre GL - 真实地图与3D航线渲染 -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ==================== 顶部导航栏 ==================== -->
+  <header class="top-bar">
+    <!-- 左侧：天气信息区域 -->
+    <div class="top-bar__weather">
+      <!-- 天气图标和文字 -->
+      <span class="weather-item" id="weather-icon">
+        <i class="fas fa-sun weather-icon--sunny"></i>
+        <span id="weather-text">晴天</span>
+      </span>
+      <!-- 风速 -->
+      <span class="weather-item">
+        <i class="fas fa-wind"></i>
+        <span id="weather-wind">0</span><small>m/s</small>
+      </span>
+      <!-- 温度 -->
+      <span class="weather-item">
+        <i class="fas fa-temperature-half"></i>
+        <span id="weather-temp">35.6</span><small>°C</small>
+      </span>
+    </div>
+
+    <!-- 中间：系统标题和功能按钮 -->
+    <div class="top-bar__center">
+      <button class="top-bar__btn" id="btn-dispatch">
+        <i class="fas fa-calendar-alt"></i> 调度
+      </button>
+      <h1 class="top-bar__title">无人机空地交通一体化系统</h1>
+      <button class="top-bar__btn" id="btn-manage">
+        <i class="fas fa-cog"></i> 管理
+      </button>
+    </div>
+
+    <!-- 右侧：用户信息 -->
+    <div class="top-bar__user">
+      <i class="fas fa-user-circle"></i>
+      <span id="username">Lulo</span>
+    </div>
+  </header>
+
+  <!-- ==================== 主体内容区域 ==================== -->
+  <main class="main-content">
+
+    <!-- ========== 左侧面板：无人机详情 ========== -->
+    <aside class="panel panel--left">
+
+      <!-- 面板标题 -->
+      <div class="panel__header">
+        <h2>无人机详情</h2>
+        <span class="panel__subtitle" id="road-section">(路段号K2618+793)</span>
+      </div>
+
+      <!-- ---- 航线飞行信息区 ---- -->
+      <section class="info-section">
+        <h3 class="section-title section-title--cyan">航线飞行</h3>
+
+        <div class="flight-info">
+          <!-- 无人机图片 -->
+          <div class="drone-image">
+            <img src="https://img.icons8.com/3d-fluency/94/drone.png" alt="无人机3D模型" id="drone-img">
+            <!-- 信号波纹动画 -->
+            <div class="signal-ripple"></div>
+          </div>
+
+          <!-- 飞行参数网格 -->
+          <div class="info-grid">
+            <!-- 飞行速度 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 飞行速度</span>
+              <span class="info-value" id="flight-speed">10.03 m/s</span>
+            </div>
+            <!-- 垂直速度 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 垂直速度</span>
+              <span class="info-value" id="vertical-speed">0.00 m/s</span>
+            </div>
+            <!-- 链路模式 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 链路模式</span>
+              <span class="info-value" id="link-mode">4G融合</span>
+            </div>
+            <!-- 搜星质量 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 搜星质量</span>
+              <span class="info-value" id="satellite-quality">33 RTK</span>
+            </div>
+            <!-- 风速 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 风速</span>
+              <span class="info-value" id="wind-speed">2.50 m/s</span>
+            </div>
+            <!-- 地面高度 -->
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 地面高度</span>
+              <span class="info-value" id="altitude">190.92 m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 传输质量信息 -->
+        <div class="quality-row">
+          <span class="info-label"><i class="fas fa-arrow-up"></i> 上传质量：<strong id="upload-quality">100</strong> %</span>
+          <span class="info-label"><i class="fas fa-arrow-down"></i> 下载质量：<strong id="download-quality">100</strong> %</span>
+        </div>
+
+        <!-- 距离和里程信息 -->
+        <div class="quality-row">
+          <span class="info-label"><i class="fas fa-play"></i> 机场距离：<strong id="airport-distance">277.05 m</strong></span>
+          <span class="info-label info-label--nowrap"><i class="fas fa-play"></i> 累计里程：<strong id="total-distance">122.54 km</strong></span>
+        </div>
+
+        <!-- 存储和卫星信息 -->
+        <div class="quality-row">
+          <span class="info-label"><i class="fas fa-play"></i> 存储容量：<strong id="storage-capacity">20.78G/29G</strong></span>
+          <span class="info-label"><i class="fas fa-play"></i> 定位卫星：<strong id="gps-satellites">32 GPS</strong></span>
+        </div>
+
+        <!-- 电量显示 -->
+        <div class="battery-section">
+          <!-- 电量进度条 -->
+          <div class="battery-bar-wrap">
+            <span class="battery-label">电量</span>
+            <div class="battery-bar">
+              <span class="battery-marker battery-marker--return" id="battery-marker-state" title="返航电量阈值">返航</span>
+              <div class="battery-bar__fill" id="battery-fill" style="width: 71%"></div>
+              <span class="battery-value" id="battery-value">71%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---- 无人机状态区（双机编队） ---- -->
+      <section class="info-section">
+        <h3 class="section-title">无人机状态</h3>
+
+        <!-- 大无人机 (母机) -->
+        <div class="drone-status-card" id="drone-main-card">
+          <div class="drone-status-card__header">
+            <div class="drone-status-card__icon drone-status-card__icon--large">
+              <i class="fas fa-helicopter drone-status-icon drone-status-icon--lg" id="drone-main-icon"></i>
+              <!-- 在线状态指示灯 -->
+              <span class="status-dot status-dot--active" id="drone-main-dot"></span>
+            </div>
+            <div class="drone-status-card__info">
+              <span class="drone-status-card__name">主机</span>
+              <span class="drone-status-card__state drone-status-card__state--flying" id="drone-main-state">
+                <i class="fas fa-paper-plane"></i> 航线飞行
+              </span>
+            </div>
+            <!-- 大无人机电量 -->
+            <div class="drone-status-card__battery" id="drone-main-battery-wrap">
+              <i class="fas fa-battery-three-quarters" id="drone-main-battery-icon"></i>
+              <span id="drone-main-battery">71%</span>
+            </div>
+          </div>
+          <!-- 大无人机关键参数 -->
+          <div class="drone-status-card__params">
+            <div class="drone-param">
+              <span class="drone-param__label">高度</span>
+              <span class="drone-param__value" id="drone-main-alt">190.92m</span>
+            </div>
+            <div class="drone-param">
+              <span class="drone-param__label">速度</span>
+              <span class="drone-param__value" id="drone-main-speed">10.03m/s</span>
+            </div>
+            <div class="drone-param">
+              <span class="drone-param__label">信号</span>
+              <span class="drone-param__value drone-param__value--good" id="drone-main-signal">强</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 小无人机 (子机) -->
+        <div class="drone-status-card drone-status-card--sub" id="drone-sub-card">
+          <div class="drone-status-card__header">
+            <div class="drone-status-card__icon drone-status-card__icon--small">
+              <i class="fas fa-helicopter drone-status-icon drone-status-icon--sm" id="drone-sub-icon"></i>
+              <span class="status-dot status-dot--active" id="drone-sub-dot"></span>
+            </div>
+            <div class="drone-status-card__info">
+              <span class="drone-status-card__name">子机</span>
+              <span class="drone-status-card__state drone-status-card__state--docked" id="drone-sub-state">
+                <i class="fas fa-link"></i> 挂载中
+              </span>
+            </div>
+            <!-- 小无人机电量 -->
+            <div class="drone-status-card__battery" id="drone-sub-battery-wrap">
+              <i class="fas fa-battery-full" id="drone-sub-battery-icon"></i>
+              <span id="drone-sub-battery">98%</span>
+            </div>
+          </div>
+          <!-- 小无人机关键参数 -->
+          <div class="drone-status-card__params">
+            <div class="drone-param">
+              <span class="drone-param__label">状态</span>
+              <span class="drone-param__value" id="drone-sub-mode">待命</span>
+            </div>
+            <div class="drone-param">
+              <span class="drone-param__label">续航</span>
+              <span class="drone-param__value" id="drone-sub-endurance">25min</span>
+            </div>
+            <div class="drone-param">
+              <span class="drone-param__label">信号</span>
+              <span class="drone-param__value drone-param__value--good" id="drone-sub-signal">强</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 编队连接示意 -->
+        <div class="drone-link-line">
+          <div class="drone-link-line__dot"></div>
+          <div class="drone-link-line__bar"></div>
+          <div class="drone-link-line__dot"></div>
+          <span class="drone-link-line__label">编队链路正常</span>
+        </div>
+
+        <!-- 子机快捷操作按钮 -->
+        <div class="drone-sub-actions">
+          <button class="action-btn action-btn--primary" id="btn-sub-release" title="释放子机">
+            <i class="fas fa-external-link-alt"></i> 释放子机
+          </button>
+          <button class="action-btn action-btn--outline" id="btn-sub-recall" title="召回子机">
+            <i class="fas fa-undo"></i> 召回子机
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ========== 中间区域：视频流 + 控制面板 ========== -->
+    <div class="center-area">
+
+      <!-- 视频画面区域 -->
+      <div class="video-container">
+        <!-- 视频头部信息 -->
+        <div class="video-header">
+          <span class="video-quality-badge" id="video-quality-badge">画面初始化中</span>
+          <span class="video-timestamp" id="video-timestamp">2026-02-22 03:56:32</span>
+        </div>
+
+        <!-- 视频画面（使用航拍图片占位） -->
+        <div class="video-feed" id="video-feed">
+          <video class="video-feed__img" id="drone-video-player" autoplay muted loop playsinline preload="metadata" aria-label="无人机巡航视频画面">
+            您的浏览器不支持视频播放。
+          </video>
+          <div class="video-loading-state" id="video-loading-state" aria-live="polite">
+            <span class="video-loading-state__spinner" aria-hidden="true"></span>
+            <span class="video-loading-state__text" id="video-loading-text">正在初始化无人机巡航画面...</span>
+          </div>
+          <!-- 视频网格叠加层 -->
+          <div class="video-overlay-grid"></div>
+          <div class="video-record-indicator" id="video-record-indicator" aria-hidden="true">
+            <span class="video-record-indicator__dot" aria-hidden="true"></span>
+            <span class="video-record-indicator__text">REC</span>
+          </div>
+          <!-- 视频关闭按钮 -->
+          <button class="video-close-btn" id="btn-video-close" title="关闭视频">
+            <i class="fas fa-times-circle"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== 底部控制面板 ========== -->
+      <div class="control-panel">
+
+        <!-- ---- 无人机镜头控制 ---- -->
+        <div class="control-section control-section--camera">
+          <h4 class="control-title">无人机镜头</h4>
+
+          <div class="camera-controls">
+            <!-- 镜头模式选择按钮 -->
+            <div class="camera-modes">
+              <button class="camera-mode-btn camera-mode-btn--active" data-mode="wide" id="btn-wide">
+                <i class="fas fa-expand"></i> 广角
+              </button>
+              <button class="camera-mode-btn" data-mode="zoom" id="btn-zoom">
+                <i class="fas fa-search-plus"></i> 变焦
+              </button>
+              <button class="camera-mode-btn" data-mode="infrared" id="btn-infrared">
+                <i class="fas fa-fire"></i> 红外
+              </button>
+              <button class="camera-mode-btn" data-mode="ai" id="btn-ai">
+                <i class="fas fa-robot"></i> AI
+              </button>
+            </div>
+
+            <!-- 云台方向控制摇杆 -->
+            <div class="joystick-container">
+              <!-- 上方向键 W -->
+              <button class="joystick-btn joystick-btn--up" id="gimbal-up" title="云台上移">
+                <span class="key-hint">W</span>
+                <i class="fas fa-caret-up"></i>
+              </button>
+              <!-- 左方向键 A -->
+              <button class="joystick-btn joystick-btn--left" id="gimbal-left" title="云台左移">
+                <span class="key-hint">A</span>
+                <i class="fas fa-caret-left"></i>
+              </button>
+              <!-- 中心圆点 -->
+              <div class="joystick-center"></div>
+              <!-- 右方向键 D -->
+              <button class="joystick-btn joystick-btn--right" id="gimbal-right" title="云台右移">
+                <i class="fas fa-caret-right"></i>
+                <span class="key-hint">D</span>
+              </button>
+              <!-- 下方向键 S -->
+              <button class="joystick-btn joystick-btn--down" id="gimbal-down" title="云台下移">
+                <i class="fas fa-caret-down"></i>
+                <span class="key-hint">S</span>
+              </button>
+            </div>
+
+            <!-- 镜头快捷操作按钮（与左侧镜头模式列对称） -->
+            <div class="camera-quick-actions">
+              <button class="action-btn" id="btn-gimbal-reset" title="回正云台">
+                <i class="fas fa-crosshairs"></i> 回正
+              </button>
+              <button class="action-btn" id="btn-gimbal-down" title="云台向下">
+                <i class="fas fa-arrow-down"></i> 向下
+              </button>
+              <button class="capture-btn capture-btn--record" id="btn-record" title="开始录像">
+                <i class="fas fa-video"></i>
+                <span>录象</span>
+              </button>
+              <button class="capture-btn capture-btn--photo" id="btn-photo" title="拍照">
+                <i class="fas fa-camera"></i>
+                <span>拍照</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- 无人机操控台 ---- -->
+        <div class="control-section control-section--flight">
+          <h4 class="control-title">无人机操控台</h4>
+
+          <div class="flight-controls">
+            <!-- 左侧云台操控摇杆 -->
+            <div class="flight-joystick">
+              <button class="flight-dir-btn flight-dir-btn--up" id="fly-up" title="上升">
+                <i class="fas fa-chevron-up"></i>
+              </button>
+              <button class="flight-dir-btn flight-dir-btn--left" id="fly-left" title="左转">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <!-- 摇杆中心旋钮 -->
+              <div class="flight-joystick-center"></div>
+              <button class="flight-dir-btn flight-dir-btn--right" id="fly-right" title="右转">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <button class="flight-dir-btn flight-dir-btn--down" id="fly-down" title="下降">
+                <i class="fas fa-chevron-down"></i>
+              </button>
+
+              <!-- 左下/右下按钮标签 -->
+              <span class="joystick-label joystick-label--left">左旋</span>
+              <span class="joystick-label joystick-label--right">上升</span>
+            </div>
+
+            <!-- 右侧云台操控摇杆 -->
+            <div class="flight-joystick">
+              <button class="flight-dir-btn flight-dir-btn--up" id="fly-forward" title="前飞">
+                <i class="fas fa-chevron-up"></i>
+              </button>
+              <button class="flight-dir-btn flight-dir-btn--left" id="fly-strafe-left" title="左飞">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="flight-joystick-center"></div>
+              <button class="flight-dir-btn flight-dir-btn--right" id="fly-strafe-right" title="右飞">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <button class="flight-dir-btn flight-dir-btn--down" id="fly-backward" title="后飞">
+                <i class="fas fa-chevron-down"></i>
+              </button>
+
+              <span class="joystick-label joystick-label--left">前进</span>
+              <span class="joystick-label joystick-label--right">左移</span>
+            </div>
+
+            <!-- 飞行操作按钮 -->
+            <div class="flight-actions">
+              <div class="flight-actions__row">
+                <button class="action-btn action-btn--warning" id="btn-pause" title="暂停飞行">
+                  <i class="fas fa-pause"></i> 暂停
+                </button>
+                <button class="action-btn action-btn--success" id="btn-continue" title="继续飞行">
+                  <i class="fas fa-play"></i> 继续
+                </button>
+              </div>
+              <button class="action-btn action-btn--primary action-btn--large" id="btn-return-home" title="一键返航">
+                <i class="fas fa-rotate-left"></i> 返航
+              </button>
+              <button class="action-btn action-btn--outline" id="btn-manual" title="切换手动飞行模式">
+                <i class="fas fa-hand-paper"></i> 切换手飞
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- 灯光/语音控制 ---- -->
+        <div class="control-section control-section--light">
+          <h4 class="control-title">灯光/语音</h4>
+
+          <div class="light-controls">
+            <!-- 灯光开关按钮组 -->
+            <div class="light-btns">
+              <button class="light-btn" id="btn-light" data-light="main" title="主灯">
+                <i class="fas fa-lightbulb"></i> 灯
+              </button>
+              <button class="light-btn" id="btn-searchlight" data-light="search" title="探照灯">
+                <i class="fas fa-bolt"></i> 探照灯
+              </button>
+              <button class="light-btn" id="btn-indicator" data-light="indicator" title="示灯">
+                <i class="fas fa-circle"></i> 示灯
+              </button>
+            </div>
+
+            <!-- 语音模式切换标签页 -->
+            <div class="voice-tabs">
+              <button class="voice-tab voice-tab--active" data-tab="voice" id="tab-voice">
+                <i class="fas fa-microphone"></i> 语音
+              </button>
+              <button class="voice-tab" data-tab="command" id="tab-command">
+                <i class="fas fa-terminal"></i> 命令
+              </button>
+              <button class="voice-tab" data-tab="tts" id="tab-tts">
+                <i class="fas fa-comment-dots"></i> 文字转语音
+              </button>
+            </div>
+
+            <!-- 音频/命令输入与发送 -->
+            <div class="audio-controls">
+              <select class="audio-select" id="audio-file">
+                <option value="">请选择音频</option>
+                <option value="warning1">警告语音1</option>
+                <option value="warning2">警告语音2</option>
+                <option value="notice1">通知语音1</option>
+              </select>
+              <input
+                type="text"
+                class="audio-input audio-input--hidden"
+                id="audio-text-input"
+                placeholder="请输入命令"
+                aria-label="命令或文字转语音输入"
+              >
+              <button class="action-btn" id="btn-manage-audio" title="管理音频文件">
+                <i class="fas fa-folder-open"></i> 管理
+              </button>
+            </div>
+
+            <div class="audio-playback">
+              <!-- 循环播放复选框 -->
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-loop"> 循环
+              </label>
+              <!-- 播放按钮 -->
+              <button class="action-btn action-btn--primary" id="btn-play-audio" title="播放音频">
+                <i class="fas fa-play"></i> 播放
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 右侧面板：模块化布局 ========== -->
+    <aside class="panel panel--right">
+
+      <!-- ---- 模块1：任务详情 ---- -->
+      <div class="right-module">
+        <div class="right-module__header">
+          <h3 class="section-title section-title--cyan">任务详情</h3>
+        </div>
+
+        <!-- 执行状态（执行中=绿色渐变，已暂停=红色渐变） -->
+        <div class="task-status">
+          <span class="task-status__label task-status__label--running" id="task-status">执行中</span>
+        </div>
+
+        <!-- 3D模型 + 完成进度仪表 并排区域 -->
+        <div class="task-gauge-row">
+          <!-- 任务 3D 模型展示区（多任务时叠加显示） -->
+          <div class="task-icon-view" id="task-icon-view">
+            <!-- 多任务叠层（默认隐藏，多任务时显示） -->
+            <div class="task-stack task-stack--hidden" id="task-stack">
+              <div class="task-stack__card task-stack__card--back2"></div>
+              <div class="task-stack__card task-stack__card--back1"></div>
+            </div>
+            <!-- 任务展示图片 -->
+            <div class="task-card-icon">
+              <svg class="task-preview-svg" viewBox="0 0 96 96" aria-label="任务图标" role="img">
+                <defs>
+                  <linearGradient id="task-card-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2a3f63"/>
+                    <stop offset="100%" stop-color="#121d35"/>
+                  </linearGradient>
+                  <linearGradient id="task-beam-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(0,212,255,0.45)"/>
+                    <stop offset="100%" stop-color="rgba(0,212,255,0)"/>
+                  </linearGradient>
+                  <radialGradient id="task-base-grad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#35cfff"/>
+                    <stop offset="100%" stop-color="#0b4d86"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="48" cy="75" rx="28" ry="8" fill="url(#task-base-grad)" opacity="0.95"/>
+                <ellipse cx="48" cy="75" rx="21" ry="5" fill="#06294d" opacity="0.95"/>
+                <rect x="30" y="18" width="36" height="38" rx="6" fill="url(#task-card-grad)" stroke="rgba(102,187,255,0.7)" stroke-width="1.5"/>
+                <rect x="30" y="56" width="36" height="16" fill="url(#task-beam-grad)"/>
+                <path d="M40 28h16M40 34h16M40 40h10" stroke="#eaf4ff" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <!-- 预计完成倒计时（留好API接口，目前自动倒计时） -->
+            <span class="task-countdown" id="task-time">05:33</span>
+          </div>
+
+          <!-- 完成进度仪表盘 -->
+        <div class="speed-gauge">
+          <svg class="gauge-svg" viewBox="0 0 200 200">
+            <circle class="gauge-bg" cx="100" cy="100" r="85"
+                    stroke-dasharray="400 134" stroke-dashoffset="-67"/>
+            <circle class="gauge-fill" cx="100" cy="100" r="85"
+                    stroke-dasharray="0 534" stroke-dashoffset="-67" id="gauge-arc"/>
+            <g class="gauge-labels" id="gauge-labels"></g>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-number" id="gauge-value">21</span>
+            <span class="gauge-unit">%</span>
+          </div>
+        </div>
+        </div><!-- /task-gauge-row -->
+
+        <!-- 任务名称显示 -->
+        <div class="task-info-text">
+          <p>执行 <span class="task-name" id="task-name">古水巡检03A</span></p>
+        </div>
+      </div>
+
+      <!-- ---- 模块2：视觉区（在机场信息上方） ---- -->
+      <div class="right-module right-module--visual">
+        <div class="right-module__header">
+          <h3 class="section-title">视觉区</h3>
+        </div>
+
+        <!-- 视图切换标签 -->
+        <div class="view-tabs">
+          <button class="view-tab view-tab--active" data-view="airport" id="tab-airport">
+            <i class="fas fa-plane"></i> 机场
+          </button>
+          <button class="view-tab" data-view="map" id="tab-map">
+            <i class="fas fa-route"></i> 航线
+          </button>
+        </div>
+
+        <!-- 机场位置预览（默认显示） -->
+        <div class="view-content" id="view-airport">
+          <div class="map-canvas" id="airport-live-map" aria-label="机场与无人机实时位置地图"></div>
+        </div>
+
+        <!-- 航线预览地图（默认隐藏） -->
+        <div class="view-content view-content--hidden" id="view-route">
+          <div class="map-canvas map-canvas--route" id="route-3d-map" aria-label="3D航线地图"></div>
+          <div class="route-altitude-info" id="route-altitude-info">
+            <div class="route-altitude-info__content">
+              <div class="route-altitude-item route-altitude-item--planned">
+                <span class="route-altitude-item__line"></span>
+                <span id="route-planned-altitude">预计航线</span>
+              </div>
+              <div class="route-altitude-item route-altitude-item--active">
+                <span class="route-altitude-item__line"></span>
+                <span id="route-active-altitude">执行航线</span>
+              </div>
+              <div class="route-altitude-item route-altitude-item--drone">
+                <i class="fas fa-helicopter"></i>
+                <span id="route-drone-altitude">无人机</span>
+              </div>
+            </div>
+            <button class="route-altitude-info__toggle" id="route-altitude-toggle" title="收起图例">
+              <i class="fas fa-exclamation"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- 模块3：机场信息 ---- -->
+      <div class="right-module">
+        <div class="right-module__header">
+          <h3 class="section-title">机场信息</h3>
+        </div>
+
+        <div class="airport-info airport-info--compact">
+          <!-- 机场状态和图标 -->
+          <div class="airport-image">
+            <div class="airport-icon-visual" id="airport-icon" aria-label="机场图标">
+              <i class="fas fa-warehouse"></i>
+            </div>
+            <div class="airport-status" id="airport-status">
+              <span class="status-dot status-dot--active"></span>
+              工作中
+            </div>
+            <!-- 信号波纹动画 -->
+            <div class="signal-ripple"></div>
+          </div>
+
+          <!-- 机场参数网格（紧凑版） -->
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 风速</span>
+              <span class="info-value" id="ap-wind">0 m/s</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 室外温度</span>
+              <span class="info-value" id="ap-outdoor-temp">35.6 °c</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 室内温度</span>
+              <span class="info-value" id="ap-indoor-temp">41.1 °c</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 天气</span>
+              <span class="info-value" id="ap-weather">晴天</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 湿度</span>
+              <span class="info-value" id="ap-humidity">53 %</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-play"></i> 网速</span>
+              <span class="info-value" id="ap-network">717.8 kb/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 机场附加信息 -->
+        <div class="quality-row quality-row--airport-meta">
+          <span class="info-label"><i class="fas fa-play"></i> 搜星：<strong id="ap-satellites">6 rtk</strong></span>
+          <span class="info-label info-label--nowrap airport-meta-shift"><i class="fas fa-play"></i> 机场存储：<strong id="ap-storage">0.05G/78G</strong></span>
+        </div>
+        <div class="quality-row quality-row--airport-meta">
+          <span class="info-label"><i class="fas fa-play"></i> 图片：<strong id="ap-photos">0</strong></span>
+          <span class="info-label airport-meta-shift"><i class="fas fa-play"></i> 任务：<strong id="ap-tasks">1554</strong></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 通知弹窗容器 ==================== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ==================== 地图渲染引擎 ==================== -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <!-- ==================== 视频播放增强（HLS） ==================== -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+  <!-- ==================== 视频流控制脚本 ==================== -->
+  <script src="js/drone-video-stream.js"></script>
+
+  <!-- ==================== 前端交互脚本 ==================== -->
+  <script src="js/app.js"></script>
+  <script src="js/dispatch.js"></script>
+</body>
+</html>

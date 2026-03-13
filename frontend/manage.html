@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>无人机系统 - 管理面板</title>
+  <link rel="stylesheet" href="css/manage.css">
+</head>
+<body>
+  <main class="manage-page">
+    <header class="manage-header">
+      <h1>管理面板</h1>
+      <p>可编辑全部仪表盘数据，并切换数据来源模式。</p>
+    </header>
+
+    <section class="panel">
+      <h2>数据来源</h2>
+      <div class="form-grid">
+        <label class="field">
+          <span>来源模式</span>
+          <select id="source-mode">
+            <option value="backend">后端接口</option>
+            <option value="manual">手动静态数据</option>
+            <option value="random">随机数据</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>后端地址（接口预留）</span>
+          <input id="api-base-url" type="text" placeholder="http://localhost:8790">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-save" class="btn btn-primary">保存配置</button>
+        <button id="btn-test-backend" class="btn">测试后端接口</button>
+        <button id="btn-backend-mode" class="btn">切到后端模式</button>
+        <button id="btn-random-mode" class="btn">启用随机数据</button>
+        <button id="btn-reset-default" class="btn btn-danger">恢复默认</button>
+        <button id="btn-open-dashboard" class="btn">返回主页面</button>
+      </div>
+
+      <p class="hint" id="mode-hint"></p>
+    </section>
+
+    <section class="panel panel-editor">
+      <h2>全量数据编辑</h2>
+
+      <div class="editor-mode-switch">
+        <button id="btn-editor-form" class="btn btn-small btn-primary" type="button">表单模式</button>
+        <button id="btn-editor-json" class="btn btn-small" type="button">JSON模式</button>
+      </div>
+
+        <div id="editor-json-wrap" class="editor-hidden">
+        <p class="editor-tip">JSON 模式：适合批量粘贴和结构化修改。</p>
+        <textarea id="dashboard-json" spellcheck="false"></textarea>
+      </div>
+
+      <div id="editor-form-wrap">
+        <p class="editor-tip">表单模式：按模块分组编辑，支持搜索字段。</p>
+        <div class="form-tools">
+          <input id="field-search" type="text" placeholder="搜索字段名/路径，例如 电量、signalDb、task.returnBattery">
+          <button id="btn-field-clear" class="btn btn-small" type="button">清空</button>
+        </div>
+        <div id="field-form" class="field-form-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel status-panel">
+      <h2>状态</h2>
+      <p id="status-msg" class="status-msg">等待操作...</p>
+    </section>
+  </main>
+
+  <script src="js/manage.js"></script>
+</body>
+</html>

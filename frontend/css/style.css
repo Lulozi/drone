@@ -1,0 +1,2683 @@
+/* ============================================================
+   无人机空地交通一体化系统 - 主样式表
+   ============================================================
+   目录:
+     1. CSS变量 (主题色、间距、字体等)
+     2. 全局重置与基础样式
+     3. 顶部导航栏
+     4. 主体布局
+     5. 左侧面板 (无人机详情)
+     6. 中间区域 (视频流)
+     7. 底部控制面板
+     8. 右侧面板 (任务详情)
+     9. 通知弹窗
+    10. 动画与关键帧
+    11. 响应式适配
+   ============================================================ */
+
+/* ==================== 1. CSS变量 ==================== */
+:root {
+  /* -- 主色调 -- */
+  --color-bg: #0a0e27;                    /* 深蓝黑背景 */
+  --color-bg-panel: rgba(8, 18, 48, 0.85); /* 面板半透明背景 */
+  --color-bg-card: rgba(10, 25, 60, 0.7);  /* 卡片背景 */
+  --color-border: rgba(0, 180, 255, 0.25);  /* 边框色 */
+  --color-border-glow: rgba(0, 200, 255, 0.5); /* 发光边框 */
+
+  /* -- 强调色 -- */
+  --color-cyan: #00d4ff;                   /* 主强调色-青色 */
+  --color-cyan-dark: #0088aa;              /* 青色暗调 */
+  --color-blue: #1e90ff;                   /* 蓝色 */
+  --color-green: #00ff88;                  /* 绿色-成功 */
+  --color-orange: #ff8c00;                 /* 橙色-警告 */
+  --color-red: #ff4444;                    /* 红色-危险 */
+  --color-yellow: #ffd700;                 /* 黄色-提示 */
+
+  /* -- 文字色 -- */
+  --color-text: #e0e8f0;                   /* 主文字色 */
+  --color-text-dim: #8899aa;               /* 次要文字 */
+  --color-text-bright: #ffffff;            /* 高亮文字 */
+
+  /* -- 间距 -- */
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 12px;
+  --gap-lg: 16px;
+  --gap-xl: 24px;
+
+  /* -- 字体 -- */
+  --font-main: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Orbitron', 'Consolas', monospace;
+
+  /* -- 圆角 -- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* -- 过渡动画 -- */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+}
+
+/* ==================== 2. 全局重置与基础样式 ==================== */
+
+/* 盒模型统一为 border-box */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 页面基础样式 */
+html {
+  font-size: 14px;        /* 基础字号 */
+  overflow: hidden;        /* 防止页面滚动 */
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  overflow: hidden;
+
+  /* 深色背景渐变 */
+  background: linear-gradient(
+    180deg,
+    #060a1e 0%,
+    #0a1030 40%,
+    #0d1540 100%
+  );
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-cyan-dark);
+  border-radius: 2px;
+}
+
+/* ==================== 3. 顶部导航栏 ==================== */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 var(--gap-xl);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 40, 80, 0.9) 0%,
+    rgba(0, 20, 50, 0.8) 100%
+  );
+  border-bottom: 1px solid var(--color-border);
+  position: relative;
+  z-index: 100;
+}
+
+/* 天气信息区域 */
+.top-bar__weather {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-lg);
+}
+
+.weather-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.weather-item i {
+  font-size: 1rem;
+  color: var(--color-cyan);
+}
+
+/* 晴天图标金色 */
+.weather-icon--sunny {
+  color: var(--color-yellow) !important;
+}
+
+/* 中间标题区域 */
+.top-bar__center {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xl);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 系统主标题 */
+.top-bar__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--color-text-bright);
+  text-shadow:
+    0 0 10px rgba(0, 200, 255, 0.5),
+    0 0 30px rgba(0, 200, 255, 0.2);
+  white-space: nowrap;
+}
+
+/* 顶部功能按钮 */
+.top-bar__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: 6px 16px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-cyan);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-main);
+}
+
+.top-bar__btn:hover {
+  background: rgba(0, 200, 255, 0.15);
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 10px rgba(0, 200, 255, 0.2);
+}
+
+.top-bar__btn:active {
+  transform: scale(0.96);
+}
+
+/* 用户信息 */
+.top-bar__user {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.top-bar__user i {
+  font-size: 1.2rem;
+  color: var(--color-cyan);
+}
+
+/* ==================== 4. 主体布局 ==================== */
+
+/* 三栏布局：左面板 + 中间视频/控制 + 右面板 */
+.main-content {
+  display: flex;
+  height: calc(100vh - 48px);  /* 减去顶栏高度 */
+  overflow: hidden;
+}
+
+/* ==================== 5. 左侧面板 (无人机详情) ==================== */
+
+/* 通用面板样式 */
+.panel {
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border);
+  overflow-y: auto;        /* 内容过多时可滚动 */
+  overflow-x: hidden;
+  flex-shrink: 0;          /* 不被压缩 */
+}
+
+/* 左侧面板 - 与右侧保持一致宽度 */
+.panel--left {
+  width: 300px;
+  border-right: 1px solid var(--color-border);
+}
+
+/* 面板头部 */
+.panel__header {
+  padding: var(--gap-md) var(--gap-lg);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-sm);
+}
+
+.panel__header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-bright);
+}
+
+.panel__subtitle {
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+}
+
+/* 信息区块 */
+.info-section {
+  padding: var(--gap-md) var(--gap-lg);
+  border-bottom: 1px solid rgba(0, 180, 255, 0.1);
+}
+
+/* 区块标题 */
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-bright);
+  margin-bottom: var(--gap-md);
+  padding-left: var(--gap-sm);
+  border-left: 3px solid var(--color-cyan);
+}
+
+/* 青色标题变体 */
+.section-title--cyan {
+  color: var(--color-cyan);
+}
+
+/* 飞行信息布局 */
+.flight-info {
+  display: flex;
+  gap: var(--gap-md);
+  margin-bottom: var(--gap-md);
+}
+
+/* 无人机图片容器 */
+.drone-image {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drone-image img {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 8px rgba(0, 200, 255, 0.5));
+  animation: float 3s ease-in-out infinite; /* 悬浮动画 */
+}
+
+/* 信号波纹效果 */
+.signal-ripple {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border: 1px solid rgba(0, 200, 255, 0.3);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: ripple 2s ease-out infinite;
+}
+
+/* 信息参数网格 - 两列布局 */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-xs) var(--gap-md);
+  flex: 1;
+}
+
+/* 单个信息项 */
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 信息标签 */
+.info-label {
+  font-size: 0.72rem;
+  color: var(--color-text-dim);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.info-label--nowrap {
+  white-space: nowrap;
+}
+
+.info-label i {
+  font-size: 0.5rem;
+  color: var(--color-cyan);
+}
+
+/* 信息值 */
+.info-value {
+  font-size: 0.8rem;
+  color: var(--color-text-bright);
+  font-weight: 500;
+}
+
+/* 质量/距离等横排信息 */
+.quality-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--gap-md);
+  align-items: center;
+  padding: var(--gap-xs) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.quality-row .info-label {
+  min-width: 0;
+  justify-self: start;
+}
+
+.quality-row strong {
+  color: var(--color-text-bright);
+  font-weight: 500;
+}
+
+/* 电量区域 */
+.battery-section {
+  margin-top: var(--gap-sm);
+}
+
+/* 电量进度条 */
+.battery-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding-top: 16px;
+}
+
+.battery-label {
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  flex-shrink: 0;
+}
+
+.battery-bar {
+  flex: 1;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 7px;
+  overflow: visible;
+  border: 1px solid var(--color-border);
+  position: relative;
+}
+
+.battery-marker {
+  position: absolute;
+  top: -20px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+  z-index: 3;
+  white-space: nowrap;
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, border-color 0.35s ease, background-color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.battery-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 100%;
+  width: 2px;
+  height: 18px;
+  border-radius: 1px;
+  transition: background-color 0.35s ease;
+}
+
+.battery-marker--return {
+  left: 32%;
+  color: var(--color-orange);
+  border: 1px solid rgba(255, 140, 0, 0.45);
+  background: rgba(255, 140, 0, 0.16);
+  text-shadow: 0 0 6px rgba(255, 140, 0, 0.45);
+}
+
+.battery-marker--return::after {
+  background: rgba(255, 140, 0, 0.55);
+}
+
+.battery-marker--landing {
+  color: var(--color-red);
+  border: 1px solid rgba(255, 68, 68, 0.45);
+  background: rgba(255, 68, 68, 0.16);
+  text-shadow: 0 0 6px rgba(255, 68, 68, 0.45);
+}
+
+.battery-marker--landing::after {
+  background: rgba(255, 68, 68, 0.6);
+}
+
+/* 电量填充条 - 渐变色 */
+.battery-bar__fill {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #00ff88 0%, #00d4ff 100%);
+  transition: width 0.5s ease;
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  overflow: hidden;
+}
+
+.battery-bar__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff4444 0%, #ff8800 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.battery-bar__fill--alert {
+  box-shadow: 0 0 8px rgba(255, 68, 68, 0.4);
+}
+
+.battery-bar__fill--alert::after {
+  opacity: 1;
+}
+
+.battery-value {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.72rem;
+  color: var(--color-text-bright);
+  text-shadow: 0 0 6px rgba(0, 180, 255, 0.5);
+  font-weight: 700;
+  min-width: 0;
+  z-index: 2;
+}
+
+/* 机场信息 */
+.airport-info {
+  display: flex;
+  gap: var(--gap-md);
+  margin-bottom: var(--gap-md);
+}
+
+.airport-image {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.airport-image img,
+.airport-icon-visual {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 0 8px rgba(0, 200, 255, 0.5));
+  animation: float 3s ease-in-out infinite;
+}
+
+.airport-icon-visual {
+  border-radius: 50%;
+  border: 1px solid rgba(0, 200, 255, 0.25);
+  background: radial-gradient(circle at 35% 30%, rgba(0, 200, 255, 0.22), rgba(0, 70, 130, 0.2) 60%, rgba(0, 20, 50, 0.45));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.airport-icon-visual i {
+  font-size: 1.65rem;
+  color: #d8f3ff;
+  filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.6));
+}
+
+/* 机场工作状态指示 */
+.airport-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  color: var(--color-green);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 状态指示圆点 */
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-dim);
+}
+
+.status-dot--active {
+  background: var(--color-green);
+  box-shadow: 0 0 6px var(--color-green);
+  animation: blink 1.5s ease-in-out infinite; /* 闪烁动画 */
+}
+
+/* ==================== 6. 中间区域 (视频流) ==================== */
+
+.center-area {
+  flex: 1;           /* 占据剩余空间 */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;      /* 防止子元素溢出 */
+}
+
+/* 视频容器 */
+.video-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  min-height: 0;
+}
+
+/* 视频头部信息条 */
+.video-header {
+  position: absolute;
+  top: var(--gap-md);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--gap-lg);
+  padding: 6px 20px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  z-index: 10;
+  font-size: 0.85rem;
+}
+
+.video-quality-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-cyan);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.video-source {
+  color: var(--color-text-bright);
+}
+
+.video-timestamp {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* 视频画面 */
+.video-feed {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 0;
+}
+
+/* 视频关闭后黑屏 */
+.video-feed--off {
+  background: #000;
+}
+
+.video-feed--off .video-feed__img,
+.video-feed--off .video-overlay-grid {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.video-feed__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s ease;
+  z-index: 0;
+}
+
+.video-feed__img--active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.video-feed__img--standby {
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.video-loading-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--color-text-bright);
+  font-size: 0.9rem;
+  z-index: 9;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+}
+
+.video-loading-state--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.video-loading-state--error {
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--color-red);
+}
+
+.video-loading-state__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--color-cyan);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.video-loading-state--error .video-loading-state__spinner {
+  display: none;
+}
+
+.video-loading-state__text {
+  font-family: var(--font-main);
+}
+
+/* 视频网格叠加层 - 模拟监控画面效果 */
+.video-overlay-grid {
+  position: absolute;
+  top: 10%;
+  left: 15%;
+  right: 15%;
+  bottom: 15%;
+  border: 2px solid rgba(0, 180, 255, 0.4);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 网格角标装饰 */
+.video-overlay-grid::before,
+.video-overlay-grid::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(0, 180, 255, 0.6);
+}
+
+.video-overlay-grid::before {
+  top: -2px;
+  left: -2px;
+  border-top: 3px solid;
+  border-left: 3px solid;
+}
+
+.video-overlay-grid::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 3px solid;
+  border-right: 3px solid;
+}
+
+.video-record-indicator {
+  position: absolute;
+  top: var(--gap-md);
+  left: var(--gap-md);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 68, 68, 0.45);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--color-red);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.video-record-indicator__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-red);
+  box-shadow: 0 0 6px rgba(255, 68, 68, 0.55);
+}
+
+.video-record-indicator__text {
+  color: inherit;
+}
+
+.video-record-indicator--active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.video-record-indicator--active .video-record-indicator__dot {
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 视频关闭按钮 */
+.video-close-btn {
+  position: absolute;
+  top: var(--gap-md);
+  right: var(--gap-md);
+  background: rgba(0, 0, 0, 0.5);
+  border: none;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all var(--transition-fast);
+}
+
+.video-close-btn:hover {
+  color: var(--color-red);
+  background: rgba(255, 0, 0, 0.2);
+}
+
+/* ==================== 7. 底部控制面板 ==================== */
+
+.control-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 0.78fr);
+  height: 200px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-panel);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+/* 控制区块 */
+.control-section {
+  width: 100%;
+  padding: var(--gap-sm) var(--gap-md);
+  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.control-section:last-child {
+  border-right: none;
+}
+
+.control-section--camera {
+  flex: 1 1 0;
+}
+
+.control-section--flight {
+  flex: 1 1 0;
+}
+
+.control-section--light {
+  flex: 1 1 0;
+}
+
+/* 控制区块标题 */
+.control-title {
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  text-align: center;
+  margin-bottom: var(--gap-sm);
+  padding-bottom: var(--gap-xs);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ==== 镜头控制区 ==== */
+.camera-controls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  height: calc(100% - 28px);
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+/* 镜头模式按钮组 - 垂直排列 */
+.camera-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  width: auto;
+  align-items: flex-start;
+}
+
+/* 镜头模式按钮 */
+.camera-mode-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-family: var(--font-main);
+  white-space: nowrap;
+  width: max-content;
+  max-width: 100%;
+  min-height: 30px;
+}
+
+.camera-mode-btn i {
+  font-size: 0.7rem;
+}
+
+/* 激活状态 */
+.camera-mode-btn--active {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.camera-mode-btn:hover:not(.camera-mode-btn--active) {
+  border-color: var(--color-cyan);
+  color: var(--color-text);
+}
+
+/* ==== 云台方向摇杆 ==== */
+.joystick-container {
+  display: grid;
+  grid-template-areas:
+    ".    up   ."
+    "left center right"
+    ".    down .";
+  grid-template-columns: 36px 36px 36px;
+  grid-template-rows: 36px 36px 36px;
+  gap: 2px;
+  align-self: center;
+}
+
+/* 摇杆方向按钮 */
+.joystick-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  background: rgba(0, 20, 50, 0.6);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-sm);
+  position: relative;
+}
+
+.joystick-btn--up { grid-area: up; }
+.joystick-btn--down { grid-area: down; }
+.joystick-btn--left { grid-area: left; }
+.joystick-btn--right { grid-area: right; }
+
+.joystick-btn:hover {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.joystick-btn:active {
+  background: rgba(0, 200, 255, 0.4);
+  transform: scale(0.92);
+}
+
+/* 按键提示文字 (I/J/K/L) */
+.key-hint {
+  position: absolute;
+  font-size: 0.55rem;
+  color: var(--color-text-dim);
+  font-family: var(--font-mono);
+}
+
+.joystick-btn--up .key-hint { bottom: 2px; right: 4px; }
+.joystick-btn--down .key-hint { top: 2px; right: 4px; }
+.joystick-btn--left .key-hint { top: 2px; right: 4px; }
+.joystick-btn--right .key-hint { top: 2px; left: 4px; }
+
+/* 摇杆中心圆点 */
+.joystick-center {
+  grid-area: center;
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, var(--color-cyan) 0%, var(--color-cyan-dark) 80%);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.5);
+}
+
+/* 镜头快捷按钮列（与左侧镜头模式列对称） */
+.camera-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-xs);
+  align-self: center;
+  width: 170px;
+}
+
+.camera-quick-actions .action-btn,
+.camera-quick-actions .capture-btn {
+  width: 100%;
+  min-height: 30px;
+  justify-content: center;
+}
+
+.capture-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 20, 50, 0.6);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-main);
+}
+
+.capture-btn:hover {
+  border-color: var(--color-cyan);
+}
+
+/* 录像按钮激活态 - 红色 */
+.capture-btn--record.is-recording {
+  border-color: var(--color-red);
+  color: var(--color-red);
+  animation: pulse-red 1s ease-in-out infinite;
+}
+
+.capture-btn--record.is-recording i {
+  color: var(--color-red);
+}
+
+.capture-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==== 飞行控制区 ==== */
+.flight-controls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  height: calc(100% - 28px);
+}
+
+/* 飞行摇杆 */
+.flight-joystick {
+  display: grid;
+  grid-template-areas:
+    ".    up   ."
+    "left center right"
+    ".    down .";
+  grid-template-columns: 36px 36px 36px;
+  grid-template-rows: 36px 36px 36px;
+  gap: 4px;
+  position: relative;
+  align-self: center;
+}
+
+/* 飞行方向按钮 */
+.flight-dir-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 180, 255, 0.3);
+  background: rgba(0, 20, 50, 0.5);
+  color: var(--color-text-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+
+.flight-dir-btn--up { grid-area: up; }
+.flight-dir-btn--down { grid-area: down; }
+.flight-dir-btn--left { grid-area: left; }
+.flight-dir-btn--right { grid-area: right; }
+
+.flight-dir-btn:hover {
+  background: rgba(0, 200, 255, 0.25);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.flight-dir-btn:active {
+  background: rgba(0, 200, 255, 0.5);
+  transform: scale(0.9);
+}
+
+/* 飞行摇杆中心按钮 */
+.flight-joystick-center {
+  grid-area: center;
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, var(--color-cyan) 0%, var(--color-cyan-dark) 80%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.5);
+}
+
+/* 摇杆底部标签 */
+.joystick-label {
+  position: absolute;
+  bottom: -18px;
+  font-size: 0.6rem;
+  color: var(--color-text-dim);
+}
+
+.joystick-label--left {
+  left: 0;
+}
+
+.joystick-label--right {
+  right: 0;
+}
+
+/* 飞行操作按钮组 */
+.flight-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  align-self: center;
+  width: 148px;
+  min-width: 148px;
+}
+
+.flight-actions__row {
+  display: flex;
+  gap: var(--gap-xs);
+}
+
+.flight-actions .action-btn {
+  justify-content: center;
+}
+
+.flight-actions__row .action-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.control-section--flight .action-btn {
+  padding: 4px 8px;
+  font-size: 0.7rem;
+}
+
+.control-section--flight .action-btn--large {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.control-section--flight #btn-return-home {
+  justify-content: center;
+  padding-left: 10px;
+  padding-right: 10px;
+  width: 100%;
+  max-width: none;
+}
+
+/* ==== 通用操作按钮 ==== */
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 20, 50, 0.6);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-main);
+  white-space: nowrap;
+}
+
+.action-btn:hover {
+  border-color: var(--color-cyan);
+  background: rgba(0, 200, 255, 0.15);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+/* 按钮变体 - 主色 */
+.action-btn--primary {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.action-btn--primary:hover {
+  background: rgba(0, 200, 255, 0.35);
+}
+
+/* 按钮变体 - 警告色 */
+.action-btn--warning {
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+}
+
+.action-btn--warning:hover {
+  background: rgba(255, 140, 0, 0.2);
+}
+
+/* 按钮变体 - 成功色 */
+.action-btn--success {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.action-btn--success:hover {
+  background: rgba(0, 255, 136, 0.2);
+}
+
+/* 按钮变体 - 轮廓风格 */
+.action-btn--outline {
+  border-color: var(--color-text-dim);
+  color: var(--color-text-dim);
+}
+
+.action-btn--outline:hover {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+/* 大号按钮 */
+.action-btn--large {
+  padding: 8px 24px;
+  font-size: 0.85rem;
+}
+
+#btn-return-home {
+  justify-content: flex-start;
+  width: 84px;
+  max-width: 84px;
+}
+
+/* ==== 灯光/语音控制区 ==== */
+.light-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  height: calc(100% - 28px);
+  width: 100%;
+  max-width: 228px;
+  margin: 0 auto;
+}
+
+/* 灯光按钮组 */
+.light-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-xs);
+  width: 100%;
+}
+
+/* 灯光开关按钮 */
+.light-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 20, 50, 0.6);
+  color: var(--color-text-dim);
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  font-family: var(--font-main);
+}
+
+/* 灯光开启状态 */
+.light-btn.is-on {
+  background: rgba(255, 215, 0, 0.2);
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+}
+
+.light-btn:hover:not(.is-on) {
+  border-color: var(--color-cyan);
+  color: var(--color-text);
+}
+
+/* 语音模式标签页 */
+.voice-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-xs);
+  width: 100%;
+}
+
+.voice-tab {
+  width: 100%;
+  max-width: none;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  font-family: var(--font-main);
+}
+
+/* 激活的语音标签 */
+.voice-tab--active {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.voice-tab:hover:not(.voice-tab--active) {
+  border-color: var(--color-cyan);
+}
+
+/* 音频文件选择器 */
+.audio-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--gap-xs);
+  width: 100%;
+}
+
+.audio-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 4px 6px;
+  background: rgba(0, 20, 50, 0.8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-family: var(--font-main);
+  cursor: pointer;
+}
+
+.audio-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 4px 10px;
+  background: rgba(0, 20, 50, 0.8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-family: var(--font-main);
+}
+
+.audio-input::placeholder {
+  color: var(--color-text-dim);
+}
+
+.audio-select.audio-select--hidden,
+.audio-input.audio-input--hidden,
+.audio-playback.audio-playback--hidden {
+  display: none;
+}
+
+#btn-manage-audio,
+#btn-play-audio {
+  padding: 4px 10px;
+  font-size: 0.68rem;
+}
+
+.audio-select option {
+  background: #0a1030;
+}
+
+/* 音频播放控制行 */
+.audio-playback {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  justify-content: flex-end;
+}
+
+/* 复选框标签 */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--color-cyan);
+}
+
+/* ==================== 7.5 左侧面板 - 无人机状态模块 ==================== */
+
+/* 无人机状态卡片 - 每架无人机一个 */
+.drone-status-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--gap-sm) var(--gap-md);
+  margin-bottom: var(--gap-sm);
+  transition: border-color var(--transition-normal);
+}
+
+/* 鼠标悬停时发光边框 */
+.drone-status-card:hover {
+  border-color: var(--color-border-glow);
+}
+
+/* 子机卡片 - 左侧缩进，表示从属关系 */
+.drone-status-card--sub {
+  margin-left: 16px;
+  border-color: rgba(0, 180, 255, 0.15);
+  position: relative;
+}
+
+/* 子机卡片左侧竖线装饰（表示连接关系） */
+.drone-status-card--sub::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-cyan) 0%, transparent 100%);
+  opacity: 0.4;
+}
+
+/* 卡片头部：图标 + 名称/状态 + 电量 */
+.drone-status-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap-sm);
+}
+
+/* 无人机图标容器 */
+.drone-status-card__icon {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.drone-status-card__icon--large img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.4));
+}
+
+.drone-status-card__icon--small img {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 4px rgba(0, 200, 255, 0.3));
+}
+
+/* 图标右下角的状态小圆点 */
+.drone-status-card__icon .status-dot {
+  position: absolute;
+  bottom: 0;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+}
+
+/* 名称和状态信息 */
+.drone-status-card__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0; /* 防止文字溢出 */
+}
+
+.drone-status-card__name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-bright);
+}
+
+/* 状态标签（飞行中/挂载中等） */
+.drone-status-card__state {
+  font-size: 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.drone-status-card__state i {
+  font-size: 0.55rem;
+}
+
+/* 飞行中 - 绿色 */
+.drone-status-card__state--flying {
+  color: var(--color-green);
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+/* 挂载/对接中 - 青色 */
+.drone-status-card__state--docked {
+  color: var(--color-cyan);
+  background: rgba(0, 200, 255, 0.1);
+  border: 1px solid rgba(0, 200, 255, 0.3);
+}
+
+/* 已释放/独立飞行 - 橙色 */
+.drone-status-card__state--released {
+  color: var(--color-orange);
+  background: rgba(255, 140, 0, 0.1);
+  border: 1px solid rgba(255, 140, 0, 0.3);
+}
+
+/* 离线 - 灰色 */
+.drone-status-card__state--offline {
+  color: var(--color-text-dim);
+  background: rgba(128, 128, 128, 0.1);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+/* 电量显示 */
+.drone-status-card__battery {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-green);
+  flex-shrink: 0;
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+
+.drone-status-card__battery i {
+  font-size: 0.85rem;
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+
+.drone-status-card__battery--normal {
+  color: var(--color-green);
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.35);
+}
+
+.drone-status-card__battery--warn {
+  color: var(--color-orange);
+  text-shadow: 0 0 8px rgba(255, 140, 0, 0.35);
+}
+
+.drone-status-card__battery--danger {
+  color: var(--color-red);
+  text-shadow: 0 0 8px rgba(255, 68, 68, 0.35);
+}
+
+.drone-status-card__battery--empty {
+  color: #ff3a3a;
+}
+
+.drone-status-card__battery--empty i {
+  animation: battery-empty-cycle 1.3s ease-in-out infinite;
+}
+
+/* 卡片底部关键参数行 */
+.drone-status-card__params {
+  display: flex;
+  gap: var(--gap-md);
+  padding-top: var(--gap-xs);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.drone-param {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  flex: 1;
+}
+
+.drone-param__label {
+  font-size: 0.6rem;
+  color: var(--color-text-dim);
+}
+
+.drone-param__value {
+  font-size: 0.72rem;
+  color: var(--color-text-bright);
+  font-weight: 500;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+/* 信号质量好 - 绿色 */
+.drone-param__value--good {
+  color: var(--color-green);
+}
+
+/* 信号质量中 - 橙色 */
+.drone-param__value--fair {
+  color: var(--color-orange);
+}
+
+/* 信号质量差 - 红色 */
+.drone-param__value--poor {
+  color: var(--color-red);
+}
+
+.drone-param__value--none {
+  color: #6e7788;
+}
+
+.drone-status-icon {
+  transition: color 0.35s ease, filter 0.35s ease;
+}
+
+.drone-status-icon--strong {
+  color: var(--color-green);
+  filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.5));
+}
+
+.drone-status-icon--medium {
+  color: var(--color-orange);
+  filter: drop-shadow(0 0 6px rgba(255, 140, 0, 0.5));
+}
+
+.drone-status-icon--weak {
+  color: var(--color-red);
+  filter: drop-shadow(0 0 6px rgba(255, 68, 68, 0.45));
+}
+
+.drone-status-icon--none {
+  color: #6e7788;
+  filter: none;
+}
+
+.status-dot--signal-strong,
+.status-dot--signal-medium,
+.status-dot--signal-weak,
+.status-dot--signal-none {
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.status-dot--signal-strong {
+  background: var(--color-green);
+  box-shadow: 0 0 6px var(--color-green);
+}
+
+.status-dot--signal-medium {
+  background: var(--color-orange);
+  box-shadow: 0 0 6px var(--color-orange);
+}
+
+.status-dot--signal-weak {
+  background: var(--color-red);
+  box-shadow: 0 0 6px var(--color-red);
+}
+
+.status-dot--signal-none {
+  background: #6e7788;
+  box-shadow: 0 0 4px rgba(110, 119, 136, 0.65);
+}
+
+.status-dot--battery-normal,
+.status-dot--battery-warn,
+.status-dot--battery-danger,
+.status-dot--battery-empty {
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.status-dot--battery-normal {
+  background: var(--color-green);
+  box-shadow: 0 0 6px var(--color-green);
+}
+
+.status-dot--battery-warn {
+  background: var(--color-orange);
+  box-shadow: 0 0 6px var(--color-orange);
+}
+
+.status-dot--battery-danger {
+  background: var(--color-red);
+  box-shadow: 0 0 6px var(--color-red);
+}
+
+.status-dot--battery-empty {
+  background: #6e7788;
+  box-shadow: 0 0 4px rgba(110, 119, 136, 0.65);
+}
+
+/* 编队连接示意线 */
+.drone-link-line {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: var(--gap-xs) 0;
+  justify-content: center;
+}
+
+.drone-link-line__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  box-shadow: 0 0 4px var(--color-cyan);
+}
+
+.drone-link-line__bar {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-cyan), rgba(0, 200, 255, 0.3), var(--color-cyan));
+  animation: link-pulse 2s ease-in-out infinite; /* 链路脉冲动画 */
+}
+
+.drone-link-line__label {
+  font-size: 0.6rem;
+  color: var(--color-green);
+  margin-left: var(--gap-xs);
+}
+
+/* 子机快捷操作按钮区 */
+.drone-sub-actions {
+  display: flex;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+
+.drone-sub-actions .action-btn {
+  flex: 1;
+  justify-content: center;
+  font-size: 0.7rem;
+  padding: 5px 8px;
+}
+
+/* ==================== 8. 右侧面板 (模块化布局) ==================== */
+
+.panel--right {
+  width: 300px;
+  border-left: 1px solid var(--color-border);
+}
+
+/* 右侧通用模块容器 */
+.right-module {
+  padding: var(--gap-sm) var(--gap-lg);
+  border-bottom: 1px solid rgba(0, 180, 255, 0.12);
+}
+
+.right-module--visual {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.right-module--visual .right-module__header,
+.right-module--visual .view-tabs {
+  padding: 0 var(--gap-sm);
+}
+
+/* 模块头部 */
+.right-module__header {
+  margin-bottom: var(--gap-xs);
+}
+
+.right-module__header .section-title {
+  margin-bottom: var(--gap-xs);
+  font-size: 0.8rem;
+}
+
+/* 机场信息紧凑版 (右侧面板用) */
+.airport-info--compact {
+  gap: var(--gap-sm);
+  margin-top: 4px;
+}
+
+.airport-info--compact .airport-image {
+  width: 80px;
+  height: 80px;
+  top: 4px;
+}
+
+.airport-info--compact .airport-status {
+  min-height: 16px;
+  line-height: 16px;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.airport-info--compact .info-value {
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.airport-info--compact .airport-image img,
+.airport-info--compact .airport-icon-visual {
+  width: 56px;
+  height: 56px;
+}
+
+/* 右侧面板内的质量行间距更紧凑 */
+.right-module .quality-row {
+  padding: 2px 0;
+}
+
+.right-module .quality-row--airport-meta {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  column-gap: 6px;
+}
+
+.right-module .quality-row--airport-meta:first-of-type {
+  margin-top: 10px;
+}
+
+.right-module .airport-meta-shift {
+  justify-self: start;
+  padding-left: 6px;
+}
+
+/* 视页区标签和内容直接在模块内 */
+.right-module .view-tabs {
+  margin-bottom: var(--gap-sm);
+}
+
+/* 任务状态指示 */
+.task-status {
+  padding: var(--gap-xs) 0;
+  text-align: left;
+}
+
+.task-status__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  padding: 2px 12px;
+  border-radius: 4px;
+}
+
+/* 执行中 - 绿色渐变 */
+.task-status__label--running {
+  background: linear-gradient(135deg, rgba(0, 200, 80, 0.25), rgba(0, 255, 120, 0.10));
+  color: #00e060;
+  text-shadow: 0 0 10px rgba(0, 220, 80, 0.5);
+  border-left: 3px solid #00e060;
+}
+
+/* 已暂停 - 红色渐变 */
+.task-status__label--paused {
+  background: linear-gradient(135deg, rgba(255, 60, 60, 0.25), rgba(255, 80, 80, 0.10));
+  color: #ff4444;
+  text-shadow: 0 0 10px rgba(255, 60, 60, 0.5);
+  border-left: 3px solid #ff4444;
+}
+
+/* 返航中 - 青色渐变（与任务详情主色调匹配） */
+.task-status__label--returning {
+  background: linear-gradient(135deg, rgba(0, 180, 255, 0.25), rgba(0, 212, 255, 0.10));
+  color: var(--color-cyan);
+  text-shadow: 0 0 10px rgba(0, 200, 255, 0.5);
+  border-left: 3px solid var(--color-cyan);
+}
+
+/* 已完成 - 白色渐变 */
+.task-status__label--completed {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  border-left: 3px solid #ffffff;
+}
+
+/* 任务图 + 速度仪表盘 并排容器 */
+.task-gauge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+  margin-top: 6px;
+  padding: var(--gap-xs) var(--gap-sm) 0;
+}
+
+/* ---- 任务图标展示区（替代3D无人机模型） ---- */
+.task-icon-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  position: relative;
+}
+
+/* 任务图标卡片 - 展示任务图片 */
+.task-card-icon {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+/* 任务预览图标（贴近示例图：上方卡片 + 下方蓝色底座） */
+.task-preview-svg {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 0 14px rgba(0, 200, 255, 0.45));
+}
+
+/* 任务倒计时显示 */
+.task-countdown {
+  font-size: 0.8rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  margin-top: var(--gap-xs);
+  text-shadow: 0 0 6px rgba(0, 200, 255, 0.3);
+}
+
+/* 多任务叠加层容器 */
+.task-stack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 80px;
+  pointer-events: none;
+}
+
+.task-stack--hidden {
+  display: none;
+}
+
+/* 叠加的背景卡片 */
+.task-stack__card {
+  position: absolute;
+  width: 72px;
+  height: 80px;
+  background: linear-gradient(145deg, rgba(0, 140, 200, 0.10), rgba(0, 80, 160, 0.06));
+  border: 1px solid rgba(0, 180, 255, 0.15);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.task-stack__card::after {
+  content: '';
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 200, 255, 0.28);
+  background: linear-gradient(180deg, rgba(50, 82, 130, 0.35), rgba(18, 34, 70, 0.2));
+  opacity: 0.45;
+}
+
+/* 第一张背景卡 - 微偏移+旋转 */
+.task-stack__card--back1 {
+  z-index: 2;
+  transform: translate(6px, -4px) rotate(5deg);
+}
+
+/* 第二张背景卡 - 更大偏移+旋转 */
+.task-stack__card--back2 {
+  z-index: 1;
+  transform: translate(12px, -8px) rotate(10deg);
+}
+
+/* 任务名称样式 */
+.task-info-text .task-name {
+  color: var(--color-text-dim);
+  font-weight: 400;
+}
+
+/* 3D无人机模型展示（左侧保留用） */
+.drone-3d-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.drone-model {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drone-model img {
+  width: 64px;
+  height: 64px;
+  animation: spin-slow 8s linear infinite;
+}
+
+/* 装饰性光环 */
+.drone-halo {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border: 1px solid rgba(0, 200, 255, 0.3);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-halo 2s ease-in-out infinite;
+}
+
+.drone-time {
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  font-family: var(--font-mono);
+  margin-top: var(--gap-xs);
+}
+
+/* 速度仪表盘 */
+.speed-gauge {
+  position: relative;
+  width: 130px;
+  height: 115px;
+  flex: 0 0 auto;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-labels {
+  pointer-events: none;
+}
+
+/* 仪表盘背景弧 */
+.gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+/* 仪表盘填充弧 */
+.gauge-fill {
+  fill: none;
+  stroke: var(--color-cyan);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.8s ease;
+  filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.5));
+}
+
+/* 仪表盘刻度文字 */
+.gauge-text {
+  fill: var(--color-text-dim);
+  font-size: 8px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+/* 仪表盘中心数值 */
+.gauge-center {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.gauge-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-text-bright);
+  font-family: var(--font-mono);
+}
+
+.gauge-unit {
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  margin-left: 2px;
+}
+
+/* 任务信息文字 */
+.task-info-text {
+  padding: var(--gap-xs) 0;
+  text-align: center;
+}
+
+.task-info-text p {
+  font-size: 0.72rem;
+  color: var(--color-text-dim);
+  line-height: 1.5;
+  margin-bottom: 2px;
+}
+
+.task-info-text p:first-child {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* 视图切换标签 */
+.view-tabs {
+  display: flex;
+  gap: var(--gap-xs);
+  margin-bottom: var(--gap-sm);
+}
+
+.view-tab {
+  flex: 1;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  font-family: var(--font-main);
+}
+
+.view-tab--active {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.view-tab:hover:not(.view-tab--active) {
+  border-color: var(--color-cyan);
+}
+
+/* 视图内容区域 */
+.view-content {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #0a1020;
+}
+
+.right-module--visual .view-content {
+  height: 148px;
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+.route-altitude-info {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid rgba(0, 180, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(1, 18, 42, 0.78);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  z-index: 3;
+  cursor: pointer;
+  transition: padding 0.3s ease, border-radius 0.3s ease;
+}
+
+.route-altitude-info__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+  max-height: 80px;
+  opacity: 1;
+}
+
+.route-altitude-info--collapsed {
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  gap: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border-color: rgba(0, 180, 255, 0.4);
+}
+
+.route-altitude-info--collapsed .route-altitude-info__content {
+  max-height: 0;
+  opacity: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.route-altitude-info__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(0, 200, 255, 0.85);
+  font-size: 0.58rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.route-altitude-info--collapsed .route-altitude-info__toggle {
+  display: flex;
+}
+
+.route-altitude-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.62rem;
+  line-height: 1.2;
+}
+
+.route-altitude-item__line {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed #8eeaff;
+}
+
+.route-altitude-item--planned {
+  color: #9beeff;
+}
+
+.route-altitude-item--active {
+  color: #00ff88;
+}
+
+.route-altitude-item--active .route-altitude-item__line {
+  border-top-style: solid;
+  border-top-color: #00ff88;
+}
+
+.route-altitude-item--drone {
+  color: #c8f6ff;
+}
+
+.route-altitude-item--drone i {
+  color: #00ff88;
+  font-size: 0.68rem;
+}
+
+/* 隐藏的视图 */
+.view-content--hidden {
+  display: none;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+}
+
+.map-canvas--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10px;
+  color: var(--color-text-dim);
+  font-size: 0.72rem;
+}
+
+.map-canvas .maplibregl-canvas {
+  outline: none;
+}
+
+.map-canvas .maplibregl-ctrl-group {
+  border: 1px solid rgba(0, 200, 255, 0.35);
+  background: rgba(0, 16, 40, 0.78);
+}
+
+.map-canvas .maplibregl-ctrl-group button {
+  background: transparent;
+}
+
+.map-canvas .maplibregl-ctrl-bottom-left,
+.map-canvas .maplibregl-ctrl-bottom-right,
+.map-canvas .maplibregl-ctrl-attrib,
+.map-canvas .maplibregl-ctrl-logo {
+  display: none !important;
+}
+
+.geo-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.geo-marker i {
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.geo-marker--airport {
+  color: var(--color-cyan);
+}
+
+.geo-marker--airport i {
+  filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.7));
+}
+
+.geo-marker--drone {
+  color: #00e060;
+}
+
+.geo-marker--drone i {
+  filter: drop-shadow(0 0 5px rgba(0, 220, 80, 0.7));
+}
+
+.geo-marker__label {
+  font-size: 0.6rem;
+  color: var(--color-text);
+  background: rgba(0, 20, 40, 0.7);
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* ==================== 9. 通知弹窗 ==================== */
+
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* 单个通知弹窗 */
+.toast {
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  color: var(--color-text-bright);
+  backdrop-filter: blur(10px);
+  border: 1px solid;
+  animation: toast-in 0.3s ease;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+/* 信息通知 */
+.toast--info {
+  background: rgba(0, 100, 200, 0.8);
+  border-color: var(--color-blue);
+}
+
+/* 成功通知 */
+.toast--success {
+  background: rgba(0, 128, 60, 0.8);
+  border-color: var(--color-green);
+}
+
+/* 警告通知 */
+.toast--warning {
+  background: rgba(200, 120, 0, 0.8);
+  border-color: var(--color-orange);
+}
+
+/* 通知消失动画 */
+.toast--fade-out {
+  animation: toast-out 0.3s ease forwards;
+}
+
+/* ==================== 10. 动画与关键帧 ==================== */
+
+/* 悬浮动画 - 无人机图片上下浮动 */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* 信号波纹扩散动画 */
+@keyframes ripple {
+  0% {
+    width: 40px;
+    height: 40px;
+    opacity: 0.6;
+  }
+  100% {
+    width: 90px;
+    height: 90px;
+    opacity: 0;
+  }
+}
+
+/* 状态指示灯闪烁 */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* 缓慢旋转 - 3D无人机模型 */
+@keyframes spin-slow {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+/* 光环脉冲 */
+@keyframes pulse-halo {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0.2;
+  }
+}
+
+/* 录像红色脉冲 */
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 12px 4px rgba(255, 68, 68, 0.2); }
+}
+
+/* 编队链路脉冲动画 */
+@keyframes link-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes battery-empty-cycle {
+  0%, 100% {
+    color: #ff3a3a;
+    text-shadow: 0 0 10px rgba(255, 58, 58, 0.5);
+  }
+  50% {
+    color: #090909;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* 通知弹入动画 */
+@keyframes toast-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* 通知弹出动画 */
+@keyframes toast-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* ==================== 11. 响应式适配 ==================== */
+
+/* 中等屏幕适配 */
+@media (max-width: 1500px) {
+  .panel--left { width: 272px; }
+  .panel--right { width: 272px; }
+  .top-bar__title {
+    font-size: 1.28rem;
+    letter-spacing: 4px;
+  }
+}
+
+@media (max-width: 1280px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  .top-bar {
+    height: auto;
+    min-height: 48px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top-bar__weather {
+    order: 1;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .top-bar__center {
+    order: 2;
+    width: 100%;
+    position: static;
+    left: auto;
+    transform: none;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .top-bar__user {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .top-bar__btn {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+  }
+
+  .main-content {
+    height: auto;
+    min-height: calc(100vh - 96px);
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 1.55fr) minmax(250px, 1fr);
+  }
+
+  .panel--left,
+  .panel--right {
+    width: auto;
+    max-height: calc(100vh - 130px);
+  }
+
+  .center-area {
+    min-width: 0;
+  }
+
+  .control-panel {
+    height: 190px;
+  }
+
+  .top-bar__title {
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .center-area {
+    order: 1;
+    min-height: 0;
+  }
+
+  .video-container {
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 220px;
+    height: auto;
+  }
+
+  .video-feed {
+    height: 100%;
+  }
+
+  .panel--left,
+  .panel--right {
+    width: 100%;
+    max-height: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .panel--left {
+    order: 2;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .panel--right {
+    order: 3;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .control-panel {
+    height: auto;
+    min-height: 240px;
+    grid-template-columns: 1fr;
+  }
+
+  .control-section {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .control-section:last-child {
+    border-bottom: none;
+  }
+
+  .camera-controls,
+  .flight-controls {
+    justify-content: center;
+  }
+
+  .light-controls {
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .video-container {
+    min-height: 190px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .top-bar__center {
+    gap: 8px;
+  }
+
+  .top-bar__title {
+    font-size: 0.92rem;
+    letter-spacing: 1px;
+  }
+
+  .top-bar__btn {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+
+  .video-header {
+    top: 6px;
+  }
+}
+
+.geo-marker--route-drone {
+  pointer-events: none;
+}
+
+.geo-marker--route-drone i {
+  font-size: 1.3rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+.geo-marker__alt-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.5px;
+  color: #00ffaa;
+  background: rgba(0, 20, 40, 0.8);
+}
+
