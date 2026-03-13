@@ -1,0 +1,41 @@
+# ============================================================
+# 无人机空地交通一体化系统 - Docker Compose 编排
+# ============================================================
+#
+# 使用方式：
+#   docker compose up -d --build
+#
+# 访问地址：
+#   前端页面  → http://<服务器IP>:8888
+#   后端 API  → http://<服务器IP>:8790
+# ============================================================
+
+services:
+
+  # ── 后端 Mock Server ──
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: drone-backend
+    restart: unless-stopped
+    ports:
+      - "8790:8790"          # 宿主机 8790 → 容器 8790
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8790/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ── 前端 Nginx ──
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: drone-frontend
+    restart: unless-stopped
+    ports:
+      - "8888:80"            # 宿主机 8888 → 容器 Nginx 80
+    depends_on:
+      backend:
+        condition: service_healthy
