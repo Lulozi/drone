@@ -1,0 +1,17 @@
+{
+  "name": "drone-system-backend",
+  "version": "1.0.0",
+  "description": "无人机空地交通一体化系统 - 后端Mock服务",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@ljharb/tsconfig": "^0.3.2"
+  }
+}
