@@ -20,6 +20,7 @@ drone/
 │  ├─ index.html
 │  ├─ manage.html
 │  ├─ css/
+|  ├─ icons/
 │  ├─ js/
 │  ├─ videos/
 │  ├─ nginx.conf
